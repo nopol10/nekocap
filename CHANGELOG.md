@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.25.0](https://github.com/nopol10/nekocap/compare/1.24.1...1.25.0) (2026-10-24)
+
+### Features
+
+* add pseudo fullscreen in viewer page for ios ([bfa1b1c](https://github.com/nopol10/nekocap/commit/bfa1b1c60f8009db3f3e4bedcfac1c4f05b34ba6))
+* add pwa setup ([25d889c](https://github.com/nopol10/nekocap/commit/25d889c778b03544c7e8befa6ede4c604519d844))
+
+### Bug Fixes
+
+* fix ssa renderer rendering at the wrong size when resizing ([2378764](https://github.com/nopol10/nekocap/commit/23787647e49387ff564ba5949303e6256ef6312d))
+* issue with wrongly sized captions on youtube videos in viewer page ([5d7f34c](https://github.com/nopol10/nekocap/commit/5d7f34cb56b8b1c522f7f2287b2c7974896fa81c))
+* resolve fixable npm audit vulnerabilities ([b66e4b7](https://github.com/nopol10/nekocap/commit/b66e4b7cf68f3bac1f7f0bf891f3928576bcf4c1))
+
 ## [1.24.1](https://github.com/nopol10/nekocap/compare/1.24.0...1.24.1) (2026-09-13)
 
 ### Bug Fixes

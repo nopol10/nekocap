@@ -1,6 +1,6 @@
 {
   "name": "nekocap",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "description": "An awesome caption viewing and editing browser extension",
   "private": true,
   "scripts": {
@@ -133,7 +133,7 @@
     "@manaflair/redux-batch": "^1.0.0",
     "@next/bundle-analyzer": "^15.5.28",
     "@reduxjs/toolkit": "1.8.5",
-    "@sentry/nextjs": "10.74.0",
+    "@sentry/nextjs": "10.76.2",
     "@tanstack/react-query": "^5.80.2",
     "@types/dompurify": "^3.0.5",
     "antd": "5.29.1",
