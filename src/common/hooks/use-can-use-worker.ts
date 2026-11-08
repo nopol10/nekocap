@@ -30,8 +30,8 @@ async function canUseWorker() {
       await waitUntil(() => {
         console.log("Waiting...");
         return (
-          worker["initialized"] === true ||
-          worker["failedToInitialize"] === true
+          worker?.["initialized"] === true ||
+          worker?.["failedToInitialize"] === true
         );
       });
       const failed = worker["failedToInitialize"];

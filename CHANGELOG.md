@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.25.1](https://github.com/nopol10/nekocap/compare/1.25.0...1.25.1) (2026-11-08)
+
+### Bug Fixes
+
+* fix advanced captions not rendering in chrome due to the CSP error triggering only after we think the blob workers are allowed ([08bf90c](https://github.com/nopol10/nekocap/commit/08bf90c43e46432fed5862a542a5b10314e948be))
+
 ## [1.25.0](https://github.com/nopol10/nekocap/compare/1.24.1...1.25.0) (2026-10-24)
 
 ### Features
