@@ -12,8 +12,9 @@ export function useCanUseWorker() {
 }
 
 async function canUseWorker() {
+  let worker: Worker | undefined;
   try {
-    const worker = new Worker(
+    worker = new Worker(
       getURL("js/subtitle-octopus/subtitles-octopus-worker.js"),
     );
     console.log(
@@ -42,6 +43,9 @@ async function canUseWorker() {
   } catch (e) {
     console.error("Failed to load the worker script:", e);
     return false;
+  } finally {
+    // This worker is only used for the check
+    worker?.terminate();
   }
   return true;
 }

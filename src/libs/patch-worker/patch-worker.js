@@ -78,6 +78,42 @@ const IGNORED_SITES = ["/accounts.youtube.com", "/studio.youtube.com"];
       worker.Worker.postMessage.apply(worker.Worker, o);
     }
   }
+  function probeBlobWorker(callback) {
+    var done = false;
+    var probe;
+    var probeURL;
+    var finish = function (canRun) {
+      if (done) {
+        return;
+      }
+      done = true;
+      clearTimeout(timeout);
+      if (probe) {
+        probe.terminate();
+      }
+      if (probeURL) {
+        URL.revokeObjectURL(probeURL);
+      }
+      callback(canRun);
+    };
+    var timeout = setTimeout(function () {
+      finish(false);
+    }, 5000);
+    try {
+      probeURL = URL.createObjectURL(
+        new Blob(["postMessage(true);"], { type: "text/javascript" }),
+      );
+      probe = new Worker_(probeURL);
+      probe.onmessage = function () {
+        finish(true);
+      };
+      probe.onerror = function () {
+        finish(false);
+      };
+    } catch (e) {
+      finish(false);
+    }
+  }
   function WorkerXHR(scriptURL) {
     var worker = this;
 
@@ -99,7 +135,6 @@ const IGNORED_SITES = ["/accounts.youtube.com", "/studio.youtube.com"];
     x.onload = function () {
       // http://stackoverflow.com/a/10372280/938089
       // var workerURL = URL.createObjectURL(x.response);
-      worker.failedToInitialize = false;
       const blob = new Blob(
         [
           "var workerSearchParams = '?" +
@@ -114,11 +149,23 @@ const IGNORED_SITES = ["/accounts.youtube.com", "/studio.youtube.com"];
       var workerURL = URL.createObjectURL(blob);
       try {
         bindWorker(worker, workerURL);
-        worker.initialized = true;
       } catch (e) {
         console.warn("[NekoCap] Could not bind worker in onload:", e);
         worker.failedToInitialize = true;
+        return;
       }
+      // Constructing a blob worker succeeds synchronously even when the page's CSP
+      // blocks blob: workers - the block is only reported asynchronously via an error event.
+      // Spawn a tiny probe worker to find out whether blob workers can actually run here.
+      probeBlobWorker(function (canRun) {
+        if (canRun) {
+          worker.failedToInitialize = false;
+          worker.initialized = true;
+        } else {
+          console.warn("[NekoCap] Blob workers are blocked on this page");
+          worker.failedToInitialize = true;
+        }
+      });
     };
     x.open("GET", scriptURL);
     x.send();
