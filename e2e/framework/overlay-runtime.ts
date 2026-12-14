@@ -33,6 +33,13 @@ export function installOverlayRuntime(): void {
     .layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden;
       font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
+    /* ---- whose browser this is (tests with several browsers) ---- */
+    .badge { position: absolute; right: 16px; bottom: 16px; display: none;
+      padding: 7px 14px; border-radius: 999px; background: rgba(17,20,31,.88);
+      color: #fff; font-size: 15px; font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3); border: 2px solid #ff7a59; }
+    .badge.visible { display: block; }
+
     /* ---- step caption ---- */
     .step { position: absolute; left: 16px; bottom: 16px; max-width: min(560px, 70vw);
       background: rgba(17, 20, 31, 0.88); color: #fff; border-radius: 12px;
@@ -125,6 +132,8 @@ export function installOverlayRuntime(): void {
   let cursorEl: HTMLElement | null = null;
   let stepEl: HTMLElement | null = null;
   let keysEl: HTMLElement | null = null;
+  let badgeEl: HTMLElement | null = null;
+  let badgeText: string | null = null;
   const cursor = { x: -100, y: -100 };
   let currentStep: StepInfo | null = null;
 
@@ -180,11 +189,13 @@ export function installOverlayRuntime(): void {
     stepEl = el("div", "step");
     keysEl = el("div", "keys");
     cursorEl = el("div", "cursor", CURSOR_SVG);
-    layer.append(stepEl, keysEl, cursorEl);
+    badgeEl = el("div", "badge");
+    layer.append(stepEl, keysEl, badgeEl, cursorEl);
     shadow.appendChild(layer);
     root.appendChild(host);
     placeCursor(cursor.x, cursor.y, 0);
     if (currentStep) renderStep(currentStep, false);
+    renderBadge();
     return true;
   }
 
@@ -222,6 +233,12 @@ export function installOverlayRuntime(): void {
       ? `transform ${durationMs}ms cubic-bezier(.45,.05,.25,1)`
       : "none";
     cursorEl.style.transform = `translate(${x - 3}px, ${y - 3}px)`;
+  }
+
+  function renderBadge() {
+    if (!badgeEl) return;
+    badgeEl.textContent = badgeText ?? "";
+    badgeEl.classList.toggle("visible", !!badgeText);
   }
 
   function renderStep(info: StepInfo, flash: boolean) {
@@ -279,6 +296,14 @@ export function installOverlayRuntime(): void {
     clearStep() {
       currentStep = null;
       stepEl?.classList.remove("visible");
+    },
+    /** A label naming whose browser this is, or null to hide it. */
+    setBadge(text: string | null) {
+      badgeText = text;
+      if (ensure()) renderBadge();
+    },
+    getBadge() {
+      return badgeText;
     },
     getCursor() {
       return { x: cursor.x, y: cursor.y };
@@ -433,6 +458,8 @@ export type OverlayApi = {
     flash?: boolean,
   ): void;
   clearStep(): void;
+  setBadge(text: string | null): void;
+  getBadge(): string | null;
   getCursor(): { x: number; y: number };
   getStep(): { number: string; title: string } | null;
   moveCursor(x: number, y: number, durationMs: number): Promise<void>;

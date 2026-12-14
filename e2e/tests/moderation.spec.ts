@@ -148,7 +148,10 @@ test.describe("Reviewing captions", () => {
     const reviewerPage = await step(
       "The volunteer signs in on their own computer",
       async () => {
-        const reviewerPage = await openSecondBrowser();
+        const reviewerPage = await openSecondBrowser({
+          label: "Volunteer's browser",
+          firstLabel: "Admin's browser",
+        });
         await reviewerPage.goto("/");
         await signInThroughSite(reviewerPage, helper.email);
         return reviewerPage;

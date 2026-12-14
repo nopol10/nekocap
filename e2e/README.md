@@ -96,9 +96,13 @@ E2E_VIDEO_PACE=slow npm run test:video      # fast | normal | slow
 ```
 
 Videos land in `e2e/videos/`, one per test, named after the spec file and test
-title. A test that opens a second tab or a second browser gets one video per
-window (`…-tab-2.webm`, `…-browser-2.webm`). Recording runs with 2 workers so
-the animations stay smooth.
+title. When a test uses a second tab or a second browser, their recordings are
+cut together into that one video, which switches to whichever page shows an
+action or a check. Each browser is named in the corner of its pages ("Admin's
+browser", "Volunteer's browser") so you can tell whose screen you're seeing.
+Joining needs `ffmpeg` and `ffprobe` on the `PATH` (or `E2E_FFMPEG` and
+`E2E_FFPROBE`); without them each page's video is saved on its own
+(`…-page-2.webm`). Recording runs with 2 workers so the animations stay smooth.
 
 Playwright 1.66 also has a built-in action overlay
 (`video: { show: { actions } }`). This suite draws its own so it can show named
@@ -155,8 +159,10 @@ Guidelines:
   and don't rely on exact counts in shared lists like Browse.
 - `signInThroughSite(page, email)` signs in through the site. An email that
   `seed` already used signs in as that user.
-- `openSecondBrowser()` gives you a separate, signed-out browser for tests with
-  two people (an admin and a reviewer, say).
+- `openSecondBrowser({ label, firstLabel })` gives you a separate, signed-out
+  browser for tests with two people (an admin and a reviewer, say). The labels
+  name each browser in the video, such as `"Volunteer's browser"` and
+  `"Admin's browser"`.
 - `note(page, label, text)` from `framework/recorder` puts a short message in
   the video for something a video can't show, such as a native dialog.
 
@@ -186,6 +192,7 @@ e2e/
     recorder.ts          per-page recorder: pacing, cursor, notes
     overlay-runtime.ts   the drawing code, injected into the page
     instrument-locators.ts  animates Locator actions in recording mode
+    video-timeline.ts    joins a test's page videos into one that follows the action
     fresh-pages.ts       asks Next.js to re-render cached pages on every request
   support/
     api.ts               the server's public API (and the master key, only to make the first admin)

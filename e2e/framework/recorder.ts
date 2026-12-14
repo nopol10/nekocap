@@ -56,6 +56,50 @@ type StepInfo = {
 
 const recorders = new WeakMap<Page, ActionRecorder>();
 
+/** Overlay calls that show something happening on a page. */
+const ACTIVITY = new Set<keyof OverlayApi>([
+  "moveCursor",
+  "press",
+  "highlight",
+  "bubble",
+  "keys",
+  "toast",
+  "trail",
+  "scroll",
+]);
+
+const browserLabels = new WeakMap<BrowserContext, string>();
+
+/**
+ * Name whose browser a context is ("Admin's browser"). In recording mode the
+ * name shows in the corner of each of its pages, so a video that switches
+ * between browsers says whose screen you're looking at.
+ */
+export async function labelBrowser(
+  context: BrowserContext,
+  label: string,
+): Promise<void> {
+  browserLabels.set(context, label);
+  await Promise.all(
+    context.pages().map((page) => recorderFor(page)?.setBadge(label)),
+  );
+}
+
+export function browserLabel(context: BrowserContext): string | undefined {
+  return browserLabels.get(context);
+}
+
+let activityListener: ((page: Page) => void) | null = null;
+
+/**
+ * Be told each time a page shows an action or a check. Used to cut the
+ * videos of several browsers into one video that follows the action.
+ * Pass null to stop. A worker runs one test at a time, so one listener is enough.
+ */
+export function onPageActivity(listener: ((page: Page) => void) | null) {
+  activityListener = listener;
+}
+
 export function recorderFor(page: Page): ActionRecorder | undefined {
   return recorders.get(page);
 }
@@ -118,6 +162,7 @@ export class ActionRecorder {
     ...args: unknown[]
   ): Promise<unknown> {
     if (this.page.isClosed()) return undefined;
+    if (ACTIVITY.has(method)) activityListener?.(this.page);
     try {
       return await this.page.evaluate(
         ([key, name, params]) => {
@@ -141,6 +186,8 @@ export class ActionRecorder {
   async restore() {
     await this.call("ensure");
     if (this.step) await this.call("setStep", this.step, false);
+    const badge = browserLabels.get(this.page.context());
+    if (badge) await this.call("setBadge", badge);
     if (this.cursor.x >= 0)
       await this.call("moveCursor", this.cursor.x, this.cursor.y, 0);
   }
@@ -154,6 +201,10 @@ export class ActionRecorder {
     this.step = info;
     await this.call("setStep", info, true);
     await this.wait(this.pace.stepIntro);
+  }
+
+  async setBadge(text: string | null) {
+    await this.call("setBadge", text);
   }
 
   // ---------------------------------------------------------------- pointer
