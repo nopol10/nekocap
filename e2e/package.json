@@ -1,0 +1,24 @@
+{
+  "name": "nekocap-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "End-to-end Playwright suite for the NekoCap website and server",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "firebase-tools": "^15.39.0",
+    "mongodb": "^7.10.0",
+    "mongodb-memory-server": "^12.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "stack": "tsx stack/start-stack.ts",
+    "test": "playwright test",
+    "test:video": "node scripts/test-video.js",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc -p ."
+  }
+}

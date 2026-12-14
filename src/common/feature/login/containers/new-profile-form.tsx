@@ -86,9 +86,15 @@ export const NewProfileForm = ({ onSubmitSuccess }: NewProfileFormProps) => {
         name)
       </Title>
       <Form onFinish={handleSubmit(onSubmit)}>
-        <Form.Item label="Display name" labelCol={labelSpan}>
+        <Form.Item
+          label="Display name"
+          labelCol={labelSpan}
+          htmlFor="new-profile-name"
+        >
           <Controller
-            render={({ field }) => <Input required {...field} />}
+            render={({ field }) => (
+              <Input id="new-profile-name" required {...field} />
+            )}
             name={"name"}
             control={control}
             defaultValue={name}
@@ -104,12 +110,14 @@ export const NewProfileForm = ({ onSubmitSuccess }: NewProfileFormProps) => {
         </Title>
         <Form.Item
           label="Proficient languages"
+          htmlFor="new-profile-languages"
           validateStatus={errors.languageCodes ? "error" : "success"}
           labelCol={labelSpan}
         >
           <Controller
             render={({ field }) => (
               <Select
+                id="new-profile-languages"
                 mode="multiple"
                 showSearch
                 size={"large"}
@@ -133,11 +141,19 @@ export const NewProfileForm = ({ onSubmitSuccess }: NewProfileFormProps) => {
             rules={{ required: true, minLength: 1 }}
           />
         </Form.Item>
-        <Form.Item label={profileMessageLabel} labelCol={labelSpan}>
+        <Form.Item
+          label={profileMessageLabel}
+          labelCol={labelSpan}
+          htmlFor="new-profile-message"
+        >
           <Controller
             name={"profileMessage"}
             render={({ field }) => (
-              <TextArea style={{ height: "300px" }} {...field} />
+              <TextArea
+                id="new-profile-message"
+                style={{ height: "300px" }}
+                {...field}
+              />
             )}
             control={control}
             defaultValue={profileMessage}
@@ -146,9 +162,12 @@ export const NewProfileForm = ({ onSubmitSuccess }: NewProfileFormProps) => {
         <Form.Item
           label="Donation link (Patreon, Ko-fi etc)"
           labelCol={labelSpan}
+          htmlFor="new-profile-donation-link"
         >
           <Controller
-            render={({ field }) => <Input {...field} />}
+            render={({ field }) => (
+              <Input id="new-profile-donation-link" {...field} />
+            )}
             name={"donationLink"}
             control={control}
             defaultValue={donationLink}

@@ -9,6 +9,9 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
  */
 const moduleExports = {
   i18n,
+  // Lets the end-to-end suite build into its own folder (see e2e/README.md)
+  // without touching a developer's regular .next output.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   cssLoaderOptions: {
     modules: true,

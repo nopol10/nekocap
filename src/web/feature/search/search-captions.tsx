@@ -343,6 +343,7 @@ export const SearchCaptions = ({
               <img
                 style={{ width: "100%" }}
                 src={thumbnailUrl || emptyVideoImage.src}
+                alt={name}
               />
             </div>
             <div>

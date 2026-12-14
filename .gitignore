@@ -19,6 +19,8 @@ Dockerfile
 .eslintcache
 *.zip
 .next/
+.next-e2e/
+.next-e2e-dev/
 .sentryclirc
 public/fonts/*
 public/fontlist.json

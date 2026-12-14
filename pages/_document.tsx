@@ -4,6 +4,32 @@ import Document, { Head, Html, Main, NextScript } from "next/document";
 import { ServerStyleSheet } from "styled-components";
 import { colors } from "@/common/colors";
 
+const originOf = (url?: string): string => {
+  if (!url) return "";
+  try {
+    return new URL(url.startsWith("http") ? url : `http://${url}`).origin;
+  } catch {
+    return "";
+  }
+};
+
+// The API servers this build is configured to talk to. On nekocap.com these
+// are already covered by *.nekocap.com; self-hosted and local test builds
+// (see e2e/README.md) point elsewhere and need them allowed explicitly.
+const configuredConnectSrc = () =>
+  [
+    originOf(process.env.NEXT_PUBLIC_PARSE_SERVER_URL),
+    originOf(process.env.NEXT_PUBLIC_NEKOCAP_API_URL),
+    originOf(process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST),
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+// Only set by the end-to-end test stack: the Firebase Auth emulator serves
+// the sign-in iframe and popup itself.
+const authEmulatorFrameSrc = () =>
+  originOf(process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST);
+
 const getCSP = (props) => {
   let csp = "";
   csp += `base-uri 'self';`;
@@ -14,10 +40,10 @@ const getCSP = (props) => {
 
   const dailymotionDomains =
     "https://*.dailymotion.com https://*.dmcdn.net https://*.dm-event.net";
-  const commonConnectSrc = `cloudflareinsights.com https://www.googleapis.com https://*.google.com/ https://securetoken.googleapis.com/ https://identitytoolkit.googleapis.com/ https://*.googleusercontent.com https://*.noembed.com/ https://noembed.com/ https://*.sentry.io/ https://vimeo.com/ ${dailymotionDomains}`;
+  const commonConnectSrc = `${configuredConnectSrc()} cloudflareinsights.com https://www.googleapis.com https://*.google.com/ https://securetoken.googleapis.com/ https://identitytoolkit.googleapis.com/ https://*.googleusercontent.com https://*.noembed.com/ https://noembed.com/ https://*.sentry.io/ https://vimeo.com/ ${dailymotionDomains}`;
   const commonScriptSrc = `ajax.cloudflare.com static.cloudflareinsights.com https://*.google.com/ https://*.ko-fi.com https://*.vimeo.com ${dailymotionDomains}`;
   const commonStyleSrc = "https://*.ko-fi.com";
-  const commonFrameSrc = `https://nekocap.com https://nekocap-42.firebaseapp.com https://ko-fi.com/ https://*.vimeo.com/ ${dailymotionDomains}`;
+  const commonFrameSrc = `https://nekocap.com https://nekocap-42.firebaseapp.com https://ko-fi.com/ https://*.vimeo.com/ ${dailymotionDomains} ${authEmulatorFrameSrc()}`;
   const isViewer = props.url?.startsWith("/view/");
 
   if (process.env.NODE_ENV !== "production") {

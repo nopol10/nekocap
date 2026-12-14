@@ -181,7 +181,8 @@
   "login": {
     "action": "Login",
     "loginModalTitle": "Log in to access your dashboard",
-    "loginModalEditorTitle": "Log in to submit captions"
+    "loginModalEditorTitle": "Log in to submit captions",
+    "signInWithGoogle": "Sign in with Google"
   },
   "profile": {
     "admin": {
