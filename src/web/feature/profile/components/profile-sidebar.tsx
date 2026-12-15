@@ -84,7 +84,7 @@ export const ProfileSidebar = ({
   const {
     profileMessage,
     donationLink,
-    languageCodes,
+    languageCodes = [],
     isReviewerManager: isProfileUserReviewerManager,
     isReviewer: isProfileUserReviewer,
   } = captioner;
@@ -191,8 +191,7 @@ export const ProfileSidebar = ({
             )}
           </ProfileField>
           <ProfileField>
-            {(isEditing ||
-              (!isEditing && languageCodes && languageCodes.length > 0)) && (
+            {(isEditing || (!isEditing && languageCodes.length > 0)) && (
               <Title level={3}>{t("profile.proficientLanguages")}</Title>
             )}
             {!isEditing && (

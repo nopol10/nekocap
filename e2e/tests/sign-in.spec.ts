@@ -130,19 +130,12 @@ test.describe("New captioner sign-up", () => {
       },
     );
 
-    await step(
-      "Reload: the address bar already points at the profile form",
-      async () => {
-        // A new user is sent to /new-capper, but because of two known bugs
-        // (see the tests at the end of this file) the form only appears after a
-        // reload, so that is what a real user would end up doing.
-        await expect(page).toHaveURL(/\/new-capper$/);
-        await page.reload();
-        await expect(
-          page.getByRole("heading", { name: "Welcome to NekoCap!" }),
-        ).toBeVisible();
-      },
-    );
+    await step("The profile form opens by itself", async () => {
+      await expect(page).toHaveURL(/\/new-capper$/);
+      await expect(
+        page.getByRole("heading", { name: "Welcome to NekoCap!" }),
+      ).toBeVisible();
+    });
 
     await step("Fill in the profile", async () => {
       await step("Type a display name", async () => {
@@ -193,12 +186,6 @@ test.describe("New captioner sign-up", () => {
     page,
     step,
   }) => {
-    test.fail(
-      true,
-      "Known bug: after a first sign-in the address changes to /new-capper but the home page stays on screen. " +
-        "The sign-in code uses its own browser-history object, which the Next.js router doesn't follow. " +
-        "When this test starts passing, remove this test.fail line.",
-    );
     await step("Sign in with a brand new Google account", async () => {
       await page.goto("/");
       await signInThroughSite(page, newEmail("firsttime"));
@@ -218,12 +205,6 @@ test.describe("New captioner sign-up", () => {
     page,
     step,
   }) => {
-    test.fail(
-      true,
-      "Known bug: the dashboard page crashes with 'Application error: a client-side exception has occurred' " +
-        "for a user without a profile, because the profile sidebar reads the missing language list. " +
-        "When this test starts passing, remove this test.fail line.",
-    );
     await step("Sign in with a brand new Google account", async () => {
       await page.goto("/");
       await signInThroughSite(page, newEmail("eager"));

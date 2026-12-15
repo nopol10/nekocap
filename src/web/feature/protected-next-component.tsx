@@ -26,6 +26,15 @@ const ProtectedNextComponent = ({
   useEffect(() => {
     setIsClientLoaded(true);
   }, []);
+  // A signed-in user without a captioner profile is about to be sent to the
+  // profile form. Pages behind this component expect a complete profile, so
+  // don't render them in the meantime.
+  const needsNewProfile =
+    isLoggedIn &&
+    !!captioner.captioner &&
+    !captioner.captioner.name &&
+    router.pathname !== routeNames.profile.new;
+
   useEffect(() => {
     if (!hasAttemptedAutoLogin || isLoggingIn) {
       return;
@@ -38,15 +47,17 @@ const ProtectedNextComponent = ({
       // Still loading captioner data
       return;
     }
-    if (
-      !captioner.captioner?.name &&
-      router.pathname !== routeNames.profile.new
-    ) {
+    if (needsNewProfile) {
       Router.push(routeNames.profile.new);
     }
   });
 
-  if (isClientLoaded && hasAttemptedAutoLogin && isLoggedIn) {
+  if (
+    isClientLoaded &&
+    hasAttemptedAutoLogin &&
+    isLoggedIn &&
+    !needsNewProfile
+  ) {
     return children;
   }
 

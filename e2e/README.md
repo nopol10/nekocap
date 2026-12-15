@@ -225,16 +225,16 @@ current data (`framework/fresh-pages.ts`).
   form's labels are linked to their fields, and search-result pictures have alt
   text. Tests find these the way a screen reader would.
 
-## Known bugs the suite found
+## Bugs the suite found
 
-Two tests in `tests/sign-in.spec.ts` are marked `test.fail`: they describe what
-a user should see, and they fail today because of these bugs. When a bug is
-fixed, its test starts passing, Playwright reports it as unexpected, and the
-`test.fail` line can be removed.
+The suite first found two bugs a new user hit. Both are fixed, and the tests in
+`tests/sign-in.spec.ts` that describe them are no longer marked `test.fail`:
 
-- **Profile form after first sign-in:** the address changes to `/new-capper` but
-  the home page stays on screen. The login saga navigates with its own `history`
-  object (`src/web/feature/web-history.ts`) that Next's router never sees.
-- **Dashboard before making a profile:** a new user who clicks Dashboard gets
-  "Application error: a client-side exception". `profile-sidebar.tsx` maps over
-  `languageCodes`, which is undefined for a user with no profile yet.
+- **Profile form after first sign-in:** the address changed to `/new-capper` but
+  the home page stayed on screen, because the login saga navigated with its own
+  `history` object that Next's router never saw. It now uses Next's router.
+- **Dashboard before making a profile:** a new user who clicked Dashboard got
+  "Application error: a client-side exception", because `profile-sidebar.tsx`
+  mapped over a missing `languageCodes`. The sidebar now treats a missing list
+  as empty, and protected pages no longer render for a user without a profile
+  while they are sent to the profile form.

@@ -8,8 +8,8 @@ import {
 import { safe } from "@/common/redux-utils";
 import { routePopup } from "@/extension/background/common/saga";
 import { routeNames } from "@/web/feature/route-types";
-import { webHistory } from "@/web/feature/web-history";
 import { PayloadAction } from "@reduxjs/toolkit";
+import Router from "next/router";
 import { call, fork, put, select, take, takeLatest } from "redux-saga/effects";
 import {
   loadPrivateCaptionerData,
@@ -182,7 +182,7 @@ function* webLogoutSuccessSaga() {
   yield put(setLoggedIn(false));
 }
 
-function* webLoginSuccessSaga({
+export function* webLoginSuccessSaga({
   payload: { userData, withCaptions },
 }: PayloadAction<WebLoginSuccess>) {
   yield put([setUserData(userData), setLoggedIn(true)]);
@@ -195,9 +195,9 @@ function* webLoginSuccessSaga({
     typeof location !== "undefined" &&
     location.pathname !== routeNames.extensionSignIn
   ) {
-    if (webHistory) {
-      yield call([webHistory, "push"], routeNames.profile.new);
-    }
+    // Navigate with Next's router so the page actually changes. A separate
+    // history object would only change the address bar.
+    yield call([Router, "push"], routeNames.profile.new);
   }
 }
 // #endregion
