@@ -25,6 +25,6 @@
     "isolatedModules": true,
     "incremental": true
   },
-  "exclude": ["./functions"],
+  "exclude": ["./functions", "./e2e", "./.next-e2e", "./.next-e2e-dev"],
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"]
 }

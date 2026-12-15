@@ -59,6 +59,10 @@ import {
   getExtensionFirebaseAuth,
   getWebFirebaseAuth,
 } from "@/common/feature/login/firebase-utils";
+import {
+  isUsingAuthEmulator,
+  signInWithEmulatorGoogleAccount,
+} from "@/common/feature/login/firebase-emulator";
 import type {
   BrowseRequest,
   BrowseResults,
@@ -120,6 +124,14 @@ const loginWithGoogle = async (
       window.open(loginUrl, "_blank");
     }
     return { status: "deferred" };
+  } else if (isUsingAuthEmulator()) {
+    // Local end-to-end test stack only (see e2e/README.md)
+    const signedIn = await signInWithEmulatorGoogleAccount(
+      globalThis.firebaseAuth,
+    );
+    if (!signedIn) {
+      return { status: "error" };
+    }
   } else {
     const { GoogleAuthProvider, signInWithPopup } = await getWebFirebaseAuth();
     const provider = new GoogleAuthProvider();

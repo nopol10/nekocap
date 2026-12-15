@@ -38,6 +38,8 @@ export const LoginModal = ({
           src={googleLoginImage.src}
           onClick={handleClickGoogleLogin}
           href="#"
+          role="button"
+          aria-label={t("login.signInWithGoogle")}
         />
       </Modal>
     </>

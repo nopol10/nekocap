@@ -5,3 +5,6 @@ src/libs/*
 public/js/subtitle-octopus/*
 src/sass-vars-to-less.js
 next-env.d.ts
+e2e
+.next-e2e
+.next-e2e-dev

@@ -3,6 +3,7 @@ import { FirebaseLoggedInUser } from "@/common/feature/login/types";
 import type { UserData } from "@/common/providers/backend-provider";
 import { STRING_CONSTANTS } from "@/common/string-constants";
 import { ChromeExternalMessageType } from "@/common/types";
+import { connectAuthEmulatorIfConfigured } from "@/web/feature/common/firebase-emulator";
 import { initFirebase } from "@/extension/background/firebase";
 import { Main } from "@/web/feature/home/main";
 import { NextWrapper } from "@/web/next-helpers/page-wrapper";
@@ -42,6 +43,7 @@ export default function ExtensionSignInPage(): JSX.Element {
   useEffect(() => {
     (async () => {
       const { auth } = initFirebase(getAuth);
+      connectAuthEmulatorIfConfigured(auth);
       try {
         const authResult = await getRedirectResult(auth);
         if (authResult && authResult.user && auth.currentUser) {
